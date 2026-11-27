@@ -1,0 +1,332 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Work Orders | Instinct Industrial</title>
+<link rel="icon" type="image/svg+xml" href="/images/instinct-logo.svg">
+<style>
+:root{--bg:#0b1018;--panel:#151e2b;--panel2:#1b2635;--border:#293548;--text:#edf2f7;--muted:#91a0b5;--amber:#f59e0b;--green:#22c55e;--red:#ef4444;--blue:#60a5fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Segoe UI,Arial,sans-serif}
+header{height:76px;background:#101722;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:1px}
+.brand img{width:42px;height:42px}
+.brand span{color:var(--amber)}
+.muted{color:var(--muted);font-size:13px}
+main{max-width:1450px;margin:auto;padding:35px 5%}
+.back{color:var(--amber);text-decoration:none;font-size:13px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:25px 0}
+h1{font-size:30px;margin:0 0 8px}
+button{background:var(--amber);color:#171717;border:0;border-radius:7px;padding:12px 17px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:25px 0}
+.stat,.panel{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:20px}
+.stat-label{font-size:12px;color:var(--muted);margin-bottom:12px}
+.stat-value{font-size:27px;font-weight:750}
+.stat-detail{font-size:12px;color:var(--muted);margin-top:7px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+input,select,textarea{background:#101722;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:12px;outline:none;font:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--amber)}
+#search{flex:1;min-width:220px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1050px}
+th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:15px 12px;border-bottom:1px solid var(--border)}
+td{padding:16px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:0}
+.primary-text{font-weight:700}
+.small{font-size:11px;color:var(--muted);margin-top:5px}
+.pill{display:inline-block;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:700}
+.open{background:#18334b;color:#93c5fd}
+.progress{background:#3b2b12;color:#fbbf24}
+.completed{background:#123522;color:#4ade80}
+.cancelled{background:#303642;color:#cbd5e1}
+.low{color:#93c5fd}
+.medium{color:#fbbf24}
+.high{color:#fb923c}
+.critical{color:#f87171}
+.action{padding:8px 10px;font-size:11px}
+.empty{text-align:center;color:var(--muted);padding:35px}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal-content{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:25px;width:100%;max-width:650px;max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{margin:0}
+.close,.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.close{font-size:22px;padding:4px 10px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:12px;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%}
+.field.full{grid-column:1/-1}
+textarea{min-height:85px;resize:vertical}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+footer{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){main{padding:25px 4%}.heading{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}h1{font-size:25px}}
+</style>
+<link rel="stylesheet" href="/css/modules.css">
+</head>
+<body>
+<header>
+    <div class="brand">
+        <img src="/images/instinct-logo.svg" alt="Instinct logo">
+        INSTINCT <span>INDUSTRIAL</span>
+    </div>
+    <div class="muted">WORK ORDER MANAGEMENT</div>
+</header>
+
+<main>
+    <a class="back" href="/">← Back to Operations Dashboard</a>
+
+    <section class="heading">
+        <div>
+            <h1>Work Order Management</h1>
+            <div class="muted">Create, assign, prioritise and track industrial maintenance jobs.</div>
+        </div>
+        <button id="openModal">+ Create Work Order</button>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <div class="stat-label">TOTAL WORK ORDERS</div>
+            <div class="stat-value" id="total">0</div>
+            <div class="stat-detail">All registered jobs</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">OPEN</div>
+            <div class="stat-value" id="open">0</div>
+            <div class="stat-detail">Awaiting work</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">IN PROGRESS</div>
+            <div class="stat-value" id="inProgress">0</div>
+            <div class="stat-detail">Currently being handled</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">COMPLETED</div>
+            <div class="stat-value" id="completed">0</div>
+            <div class="stat-detail">Successfully completed</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h3>Work Order Register</h3>
+        <div class="toolbar">
+            <input type="search" id="search" placeholder="Search work orders, equipment or technicians...">
+            <select id="statusFilter">
+                <option value="All">All statuses</option>
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+            <select id="priorityFilter">
+                <option value="All">All priorities</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+            </select>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Work Order</th>
+                        <th>Equipment</th>
+                        <th>Description</th>
+                        <th>Priority</th>
+                        <th>Technician</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="workTable"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div class="modal" id="workModal">
+    <div class="modal-content">
+        <div class="modal-head">
+            <h2>Create Work Order</h2>
+            <button class="close" id="closeModal" type="button">×</button>
+        </div>
+
+        <form id="workForm">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Work Order ID *</label>
+                    <input name="id" required placeholder="e.g. WO-007">
+                </div>
+                <div class="field">
+                    <label>Equipment / Asset *</label>
+                    <input name="equipment" required placeholder="e.g. Industrial Generator">
+                </div>
+                <div class="field">
+                    <label>Asset ID *</label>
+                    <input name="assetId" required placeholder="e.g. INS-001">
+                </div>
+                <div class="field">
+                    <label>Priority *</label>
+                    <select name="priority" required>
+                        <option>Low</option>
+                        <option selected>Medium</option>
+                        <option>High</option>
+                        <option>Critical</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Assigned Technician *</label>
+                    <input name="technician" required placeholder="Technician name">
+                </div>
+                <div class="field">
+                    <label>Due Date *</label>
+                    <input type="date" name="dueDate" id="dueDate" required>
+                </div>
+                <div class="field full">
+                    <label>Job Description *</label>
+                    <textarea name="description" required placeholder="Describe the equipment fault or required maintenance work..."></textarea>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="secondary" id="cancelModal">Cancel</button>
+                <button type="submit">Create Work Order</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer>INSTINCT INDUSTRIAL · WORK ORDER MANAGEMENT</footer>
+
+<script>
+const orders = [
+ {id:"WO-001",equipment:"Industrial Generator",assetId:"INS-001",description:"Routine engine inspection and oil service",priority:"Medium",technician:"Jonas Amutenya",dueDate:"2026-11-29",status:"Open"},
+ {id:"WO-002",equipment:"Hydraulic Excavator",assetId:"INS-002",description:"Hydraulic pressure system inspection",priority:"High",technician:"Petrus Kandjii",dueDate:"2026-11-28",status:"In Progress"},
+ {id:"WO-003",equipment:"Air Compressor",assetId:"INS-003",description:"Repair compressor pressure valve",priority:"Critical",technician:"Martha Tuli",dueDate:"2026-11-27",status:"Open"},
+ {id:"WO-004",equipment:"Transformer Unit",assetId:"INS-004",description:"Electrical safety and insulation checks",priority:"Low",technician:"Selma Jonas",dueDate:"2026-11-30",status:"Completed"},
+ {id:"WO-005",equipment:"Heavy Duty Truck",assetId:"INS-005",description:"Investigate engine overheating",priority:"High",technician:"Amutenya Petrus",dueDate:"2026-11-29",status:"In Progress"}
+];
+
+const tbody = document.getElementById("workTable");
+const modal = document.getElementById("workModal");
+const today = new Date().toISOString().slice(0,10);
+document.getElementById("dueDate").min = today;
+
+function esc(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[c]);
+}
+
+function render() {
+    const query = document.getElementById("search").value.toLowerCase();
+    const statusFilter = document.getElementById("statusFilter").value;
+    const priorityFilter = document.getElementById("priorityFilter").value;
+
+    const filtered = orders.filter(order => {
+        const matchesSearch = [order.id,order.equipment,order.assetId,order.technician,order.description]
+            .some(value => value.toLowerCase().includes(query));
+
+        return matchesSearch &&
+            (statusFilter === "All" || order.status === statusFilter) &&
+            (priorityFilter === "All" || order.priority === priorityFilter);
+    });
+
+    tbody.innerHTML = filtered.length ? filtered.map(order => {
+        const statusClass = order.status === "Completed" ? "completed" :
+            order.status === "In Progress" ? "progress" :
+            order.status === "Cancelled" ? "cancelled" : "open";
+
+        return `<tr>
+            <td><div class="primary-text">${esc(order.id)}</div><div class="small">${esc(order.assetId)}</div></td>
+            <td class="primary-text">${esc(order.equipment)}</td>
+            <td>${esc(order.description)}</td>
+            <td><span class="${order.priority.toLowerCase()}">${esc(order.priority)}</span></td>
+            <td>${esc(order.technician)}</td>
+            <td>${esc(order.dueDate)}</td>
+            <td><span class="pill ${statusClass}">${esc(order.status)}</span></td>
+            <td>${order.status !== "Completed" && order.status !== "Cancelled" ?
+                `<button class="action" data-id="${esc(order.id)}">${order.status === "Open" ? "Start" : "Complete"}</button>` :
+                '<span class="small">Closed</span>'}</td>
+        </tr>`;
+    }).join("") : '<tr><td colspan="8" class="empty">No matching work orders found.</td></tr>';
+
+    document.getElementById("total").textContent = orders.length;
+    document.getElementById("open").textContent = orders.filter(o => o.status === "Open").length;
+    document.getElementById("inProgress").textContent = orders.filter(o => o.status === "In Progress").length;
+    document.getElementById("completed").textContent = orders.filter(o => o.status === "Completed").length;
+}
+
+function closeModal() {
+    modal.classList.remove("open");
+}
+
+document.getElementById("openModal").addEventListener("click", () => modal.classList.add("open"));
+document.getElementById("closeModal").addEventListener("click", closeModal);
+document.getElementById("cancelModal").addEventListener("click", closeModal);
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("statusFilter").addEventListener("change", render);
+document.getElementById("priorityFilter").addEventListener("change", render);
+
+document.getElementById("workForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    const id = String(form.get("id")).trim();
+
+    if (orders.some(order => order.id.toLowerCase() === id.toLowerCase())) {
+        alert("This Work Order ID already exists. Please use a unique ID.");
+        return;
+    }
+
+    orders.unshift({
+        id,
+        equipment:String(form.get("equipment")).trim(),
+        assetId:String(form.get("assetId")).trim(),
+        description:String(form.get("description")).trim(),
+        priority:form.get("priority"),
+        technician:String(form.get("technician")).trim(),
+        dueDate:form.get("dueDate"),
+        status:"Open"
+    });
+
+    event.target.reset();
+    document.getElementById("dueDate").min = today;
+    closeModal();
+    render();
+    alert("Work order created successfully!");
+});
+
+tbody.addEventListener("click", event => {
+    const button = event.target.closest("[data-id]");
+    if (!button) return;
+
+    const order = orders.find(o => o.id === button.dataset.id);
+    if (!order) return;
+
+    order.status = order.status === "Open" ? "In Progress" : "Completed";
+    render();
+});
+
+modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+});
+
+render();
+</script>
+<div class="creator-credit">
+    <span>Designed &amp; Developed by</span>
+    <strong>Kleopas Andima</strong>
+    <span class="credit-divider">|</span>
+    <a href="mailto:tangeniandima45@gmail.com">
+        tangeniandima45@gmail.com
+    </a>
+</div>
+</body>
+</html>
+
+

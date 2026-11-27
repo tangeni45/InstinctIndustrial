@@ -1,0 +1,314 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maintenance Management | Instinct Industrial</title>
+<link rel="icon" type="image/svg+xml" href="/images/instinct-logo.svg">
+<style>
+:root{--bg:#0b1018;--panel:#151e2b;--panel2:#1b2635;--border:#293548;--text:#edf2f7;--muted:#91a0b5;--amber:#f59e0b;--green:#22c55e;--red:#ef4444;--blue:#60a5fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Segoe UI,Arial,sans-serif}
+header{height:76px;background:#101722;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:1px}
+.brand img{width:42px;height:42px}
+.brand span{color:var(--amber)}
+.muted{color:var(--muted);font-size:13px}
+main{max-width:1450px;margin:auto;padding:35px 5%}
+.back{color:var(--amber);text-decoration:none;font-size:13px}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:25px 0}
+h1{font-size:30px;margin:0 0 8px}
+button{background:var(--amber);color:#171717;border:0;border-radius:7px;padding:12px 17px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:25px 0}
+.stat,.panel{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:20px}
+.stat-label{font-size:12px;color:var(--muted);margin-bottom:12px}
+.stat-value{font-size:27px;font-weight:750}
+.stat-detail{font-size:12px;color:var(--muted);margin-top:7px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:15px}
+.section-heading h3{margin:0}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+input,select{background:#101722;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:12px;outline:none}
+input:focus,select:focus{border-color:var(--amber)}
+#search{flex:1;min-width:220px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:15px 12px;border-bottom:1px solid var(--border)}
+td{padding:16px 12px;font-size:13px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:0}
+.primary-text{font-weight:700}
+.small{font-size:11px;color:var(--muted);margin-top:5px}
+.pill{display:inline-block;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:700}
+.scheduled{background:#18334b;color:#93c5fd}
+.completed{background:#123522;color:#4ade80}
+.overdue{background:#401d24;color:#f87171}
+.progress{background:#3b2b12;color:#fbbf24}
+.action{padding:8px 11px;font-size:11px}
+.empty{text-align:center;color:var(--muted);padding:35px}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal-content{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:25px;width:100%;max-width:600px;max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{margin:0}
+.close,.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.close{font-size:22px;padding:4px 10px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:12px;color:var(--muted)}
+.field input,.field select{width:100%}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+footer{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){main{padding:25px 4%}.heading{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}h1{font-size:25px}}
+</style>
+<link rel="stylesheet" href="/css/modules.css">
+</head>
+<body>
+<header>
+    <div class="brand">
+        <img src="/images/instinct-logo.svg" alt="Instinct logo">
+        INSTINCT <span>INDUSTRIAL</span>
+    </div>
+    <div class="muted">MAINTENANCE MANAGEMENT</div>
+</header>
+<main>
+    <a class="back" href="/">← Back to Operations Dashboard</a>
+    <section class="heading">
+        <div>
+            <h1>Maintenance Management</h1>
+            <div class="muted">Schedule, monitor and manage industrial equipment maintenance.</div>
+        </div>
+        <button id="openModal">+ Schedule Maintenance</button>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <div class="stat-label">TOTAL RECORDS</div>
+            <div class="stat-value" id="total">0</div>
+            <div class="stat-detail">Maintenance activities</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">SCHEDULED</div>
+            <div class="stat-value" id="scheduled">0</div>
+            <div class="stat-detail">Upcoming maintenance</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">COMPLETED</div>
+            <div class="stat-value" id="completed">0</div>
+            <div class="stat-detail">Finished activities</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">OVERDUE</div>
+            <div class="stat-value" id="overdue">0</div>
+            <div class="stat-detail">Past-due activities</div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="section-heading">
+            <h3>Maintenance Schedule</h3>
+        </div>
+        <div class="toolbar">
+            <input id="search" type="search" placeholder="Search equipment, ID or technician...">
+            <select id="filter">
+                <option value="All">All statuses</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Completed">Completed</option>
+                <option value="Overdue">Overdue</option>
+            </select>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Maintenance ID</th>
+                        <th>Equipment</th>
+                        <th>Maintenance Type</th>
+                        <th>Scheduled Date</th>
+                        <th>Technician</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="maintenanceTable"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div class="modal" id="maintenanceModal">
+    <div class="modal-content">
+        <div class="modal-head">
+            <h2>Schedule Maintenance</h2>
+            <button class="close" id="closeModal" type="button">×</button>
+        </div>
+        <form id="maintenanceForm">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Maintenance ID *</label>
+                    <input name="id" required placeholder="e.g. MNT-007">
+                </div>
+                <div class="field">
+                    <label>Equipment Name *</label>
+                    <input name="equipment" required placeholder="e.g. Industrial Generator">
+                </div>
+                <div class="field">
+                    <label>Asset ID *</label>
+                    <input name="assetId" required placeholder="e.g. INS-001">
+                </div>
+                <div class="field">
+                    <label>Maintenance Type *</label>
+                    <select name="type" required>
+                        <option value="">Select type</option>
+                        <option>Preventative</option>
+                        <option>Corrective</option>
+                        <option>Inspection</option>
+                        <option>Emergency Repair</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Scheduled Date *</label>
+                    <input type="date" name="date" id="dateInput" required>
+                </div>
+                <div class="field">
+                    <label>Assigned Technician *</label>
+                    <input name="technician" required placeholder="Technician name">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="secondary" id="cancelModal">Cancel</button>
+                <button type="submit">Save Schedule</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer>INSTINCT INDUSTRIAL · MAINTENANCE MANAGEMENT</footer>
+
+<script>
+const records = [
+ {id:"MNT-001",equipment:"Industrial Generator",assetId:"INS-001",type:"Preventative",date:"2026-11-29",technician:"Jonas Amutenya",status:"Scheduled"},
+ {id:"MNT-002",equipment:"Hydraulic Excavator",assetId:"INS-002",type:"Inspection",date:"2026-11-30",technician:"Petrus Kandjii",status:"Scheduled"},
+ {id:"MNT-003",equipment:"Air Compressor",assetId:"INS-003",type:"Corrective",date:"2026-11-25",technician:"Martha Tuli",status:"Overdue"},
+ {id:"MNT-004",equipment:"Transformer Unit",assetId:"INS-004",type:"Preventative",date:"2026-11-24",technician:"Selma Jonas",status:"Completed"},
+ {id:"MNT-005",equipment:"Heavy Duty Truck",assetId:"INS-005",type:"Inspection",date:"2026-11-26",technician:"Amutenya Petrus",status:"Completed"}
+];
+
+const tbody = document.getElementById("maintenanceTable");
+const modal = document.getElementById("maintenanceModal");
+const today = new Date().toISOString().slice(0,10);
+document.getElementById("dateInput").min = today;
+
+function esc(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[c]);
+}
+
+function effectiveStatus(record) {
+    if (record.status !== "Completed" && record.date < today) return "Overdue";
+    return record.status;
+}
+
+function render() {
+    const query = document.getElementById("search").value.toLowerCase();
+    const filter = document.getElementById("filter").value;
+
+    records.forEach(record => {
+        if (record.status !== "Completed" && record.date < today) {
+            record.status = "Overdue";
+        }
+    });
+
+    const filtered = records.filter(record => {
+        const matches = [record.id,record.equipment,record.assetId,record.technician]
+            .some(value => value.toLowerCase().includes(query));
+        return matches && (filter === "All" || effectiveStatus(record) === filter);
+    });
+
+    tbody.innerHTML = filtered.length ? filtered.map(record => {
+        const status = effectiveStatus(record);
+        const cls = status === "Completed" ? "completed" :
+            status === "Overdue" ? "overdue" : "scheduled";
+        return `<tr>
+            <td class="primary-text">${esc(record.id)}</td>
+            <td><div class="primary-text">${esc(record.equipment)}</div><div class="small">${esc(record.assetId)}</div></td>
+            <td>${esc(record.type)}</td>
+            <td>${esc(record.date)}</td>
+            <td>${esc(record.technician)}</td>
+            <td><span class="pill ${cls}">${esc(status)}</span></td>
+            <td>${status !== "Completed" ? `<button class="action" data-complete="${esc(record.id)}">Complete</button>` : '<span class="small">Finished</span>'}</td>
+        </tr>`;
+    }).join("") : '<tr><td colspan="7" class="empty">No matching maintenance records found.</td></tr>';
+
+    document.getElementById("total").textContent = records.length;
+    document.getElementById("scheduled").textContent = records.filter(r => effectiveStatus(r) === "Scheduled").length;
+    document.getElementById("completed").textContent = records.filter(r => effectiveStatus(r) === "Completed").length;
+    document.getElementById("overdue").textContent = records.filter(r => effectiveStatus(r) === "Overdue").length;
+}
+
+function closeModal() {
+    modal.classList.remove("open");
+}
+
+document.getElementById("openModal").addEventListener("click", () => modal.classList.add("open"));
+document.getElementById("closeModal").addEventListener("click", closeModal);
+document.getElementById("cancelModal").addEventListener("click", closeModal);
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("filter").addEventListener("change", render);
+
+document.getElementById("maintenanceForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    const id = String(form.get("id")).trim();
+
+    if (records.some(record => record.id.toLowerCase() === id.toLowerCase())) {
+        alert("This maintenance ID already exists.");
+        return;
+    }
+
+    records.unshift({
+        id,
+        equipment:String(form.get("equipment")).trim(),
+        assetId:String(form.get("assetId")).trim(),
+        type:form.get("type"),
+        date:form.get("date"),
+        technician:String(form.get("technician")).trim(),
+        status:"Scheduled"
+    });
+
+    event.target.reset();
+    document.getElementById("dateInput").min = today;
+    closeModal();
+    render();
+    alert("Maintenance successfully scheduled!");
+});
+
+tbody.addEventListener("click", event => {
+    const button = event.target.closest("[data-complete]");
+    if (!button) return;
+    const record = records.find(r => r.id === button.dataset.complete);
+    if (record) {
+        record.status = "Completed";
+        render();
+    }
+});
+
+modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+});
+
+render();
+</script>
+<div class="creator-credit">
+    <span>Designed &amp; Developed by</span>
+    <strong>Kleopas Andima</strong>
+    <span class="credit-divider">|</span>
+    <a href="mailto:tangeniandima45@gmail.com">
+        tangeniandima45@gmail.com
+    </a>
+</div>
+</body>
+</html>
+
+
